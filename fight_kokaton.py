@@ -152,6 +152,18 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    def __init__(self,bomb:Bomb):
+        self.img = pg.image.load("fig/explosion.gif")
+        self.expo = [self.img,pg.transform.flip(self.img,True,True)]
+        self.place = bomb.rct
+        self.place.center = bomb.rct.center
+        self.life = 30
+    def update(self,screen:pg.Surface):
+        self.life -= 1
+        if self.life > 0:
+            screen.blit(self.expo[self.life%2],self.place.center)
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -159,6 +171,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255,0,0),10) for i in range(5)]
     beams = []
+    explosions = []
     score = Score()
     clock = pg.time.Clock()
     tmr = 0
@@ -186,11 +199,15 @@ def main():
                     if bombs[i] is not None:
                         if beams[bim] is not None:
                             if beams[bim].rct.colliderect(bombs[i].rct):
+                                explosions.append(Explosion(bombs[i]))
                                 bombs[i] = None
                                 beams[bim] = None
+                                del beams[bim]
                                 score.score += 1
-                beams = [beam for beam in beams if beam is not None]
+                beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True,True)]
         bombs = [bomb for bomb in bombs if bomb is not None]
+        explosions = [explode for explode in explosions if explode.life is not 0]
+        print(len(beams))
         if len(bombs) == 0:
             bird.change_img(6,screen)
             score.update(screen)
@@ -204,6 +221,8 @@ def main():
         for i in range(len(bombs)):
             if bombs[i] is not None:   
                 bombs[i].update(screen)
+        for ex in range(len(explosions)):
+            explosions[ex].update(screen)
         score.update(screen)
         pg.display.update()
         tmr += 1
