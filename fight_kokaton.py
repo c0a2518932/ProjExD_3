@@ -109,6 +109,7 @@ class Beam:
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)
 
+
 class Score:
     """
     スコアに関するクラス
@@ -128,6 +129,7 @@ class Score:
         """
         self.img = self.fonto.render(f"self score:{self.score}",True,self.color)
         screen.blit(self.img,self.rct)
+
 
 class Bomb:
     """
@@ -159,6 +161,7 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+
 class Explosion:
     """
     爆弾が爆発するモーションに関するクラス
@@ -182,6 +185,7 @@ class Explosion:
         self.life -= 1
         if self.life > 0:
             screen.blit(self.expo[self.life%2],self.place.center)
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -251,7 +255,7 @@ def main():
 
         for ex in range(len(explosions)): #爆発後残影の表示
             explosions[ex].update(screen)
-            
+
         score.update(screen)
         pg.display.update()
         tmr += 1
