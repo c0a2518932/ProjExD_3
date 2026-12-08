@@ -158,30 +158,12 @@ def main():
                 # スペースキー押下でBeamクラスのインスタンス生成
                 beam = Beam(bird)
         screen.blit(bg_img, [0, 0])
-<<<<<<< HEAD
-        if bomb is not None:
-            if bird.rct.colliderect(bomb.rct):
-                # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
-                fonto = pg.font.Font(None,80)
-                txt = fonto.render("Game Over",True,(255,0,0))
-                screen.blit(txt,[WIDTH//2-150,HEIGHT//2])
-                bird = None
-                pg.display.update()
-                time.sleep(1)
-                return
-            if beam is not None:
-                if beam.rct.colliderect(bomb.rct):
-                    bomb = None
-                    beam = None
-                    bird.change_img(6,screen)
-=======
         for i in range(5):
             if bombs[i] is not None:
                 if bird.rct.colliderect(bombs[i].rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                     bombs = None
                     bird.change_img(8, screen)
->>>>>>> bomb
                     pg.display.update()
                     time.sleep(1)
                     return
