@@ -110,6 +110,9 @@ class Beam:
             screen.blit(self.img, self.rct)
 
 class Score:
+    """
+    スコアに関するクラス
+    """
     def __init__(self):
         self.fonto = pg.font.Font(None,50)
         self.color = (0,0,255)
@@ -119,6 +122,10 @@ class Score:
         self.rct.center = 100,50
 
     def update(self,screen:pg.Surface):
+        """
+        スクリーンに現在のスコアを表示
+        引数 screen:pg.displayを参照すること
+        """
         self.img = self.fonto.render(f"self score:{self.score}",True,self.color)
         screen.blit(self.img,self.rct)
 
@@ -153,13 +160,25 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 class Explosion:
+    """
+    爆弾が爆発するモーションに関するクラス
+    """
     def __init__(self,bomb:Bomb):
+        """
+        爆発時間や爆発場所の指定
+        引数 bomb:Bombオブジェクトを指定
+        """
         self.img = pg.image.load("fig/explosion.gif")
         self.expo = [self.img,pg.transform.flip(self.img,True,True)]
         self.place = bomb.rct
         self.place.center = bomb.rct.center
         self.life = 30
+
     def update(self,screen:pg.Surface):
+        """
+        画面に表示するための関数
+        引数 pg.displayオブジェクトを参照すること
+        """
         self.life -= 1
         if self.life > 0:
             screen.blit(self.expo[self.life%2],self.place.center)
@@ -169,10 +188,12 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bombs = [Bomb((255,0,0),10) for i in range(5)]
-    beams = []
-    explosions = []
-    score = Score()
+
+    bombs = [Bomb((255,0,0),10) for i in range(NUM_OF_BOMBS)] #任意の個数の爆弾を生成
+    beams = []#Beamオブジェクトを管理するリスト
+    explosions = []#Explosionオブジェクトを管理するリスト
+    score = Score()#画面に表示するスコア
+
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -180,49 +201,57 @@ def main():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-                # スペースキー押下でBeamクラスのインスタンス生成
+                # スペースキー押下でBeamクラスのインスタンス生成&beamsリストに代入
                 beams.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
         for i in range(len(bombs)):
             if bombs[i] is not None:
                 if bird.rct.colliderect(bombs[i].rct):
-                    # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
+                    # ゲームオーバー時に，Game Overと画面中央に文字が呼び出されるように切り替え，1秒間表示させる
                     bombs = None
                     bird = None
+
                     fonto = pg.font.Font(None,80)
-                    txt = fonto.render("Game Over",True,(255,0,0))
+                    txt = fonto.render("Game Over",True,(255,0,0))#表示する文字
                     screen.blit(txt,[WIDTH//2-150,HEIGHT//2])
                     pg.display.update()
                     time.sleep(1)
                     return
-                for bim in range(len(beams)):
-                    if bombs[i] is not None:
+                for bim in range(len(beams)): #beamsそれぞれの衝突判定
+                    if bombs[i] is not None: #処理の途中で爆弾が消えても大丈夫なように
                         if beams[bim] is not None:
                             if beams[bim].rct.colliderect(bombs[i].rct):
                                 explosions.append(Explosion(bombs[i]))
                                 bombs[i] = None
                                 beams[bim] = None
                                 del beams[bim]
-                                score.score += 1
+                                score.score += 1 #スコアの加算
                 beams = [beam for beam in beams if beam is not None and check_bound(beam.rct) == (True,True)]
         bombs = [bomb for bomb in bombs if bomb is not None]
         explosions = [explode for explode in explosions if explode.life is not 0]
-        print(len(beams))
-        if len(bombs) == 0:
+
+        #print(len(beams)) デバッグ用
+
+        if len(bombs) == 0: #画面内の爆弾が消えた場合の処理
             bird.change_img(6,screen)
             score.update(screen)
             pg.display.update()
             time.sleep(1)
             return
+        
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        for bim in range(len(beams)):
+
+        for bim in range(len(beams)): #ビームの表示
             beams[bim].update(screen)
-        for i in range(len(bombs)):
+
+        for i in range(len(bombs)): #爆弾の表示
             if bombs[i] is not None:   
                 bombs[i].update(screen)
-        for ex in range(len(explosions)):
+
+        for ex in range(len(explosions)): #爆発後残影の表示
             explosions[ex].update(screen)
+            
         score.update(screen)
         pg.display.update()
         tmr += 1
