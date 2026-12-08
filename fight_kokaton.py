@@ -109,7 +109,18 @@ class Beam:
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)
 
+class Score:
+    def __init__(self):
+        self.fonto = pg.font.Font(None,50)
+        self.color = (0,0,255)
+        self.score = 0
+        self.img = self.fonto.render(f"self score:{self.score}",True,self.color)
+        self.rct = self.img.get_rect()
+        self.rct.center = 100,50
 
+    def update(self,screen:pg.Surface):
+        self.img = self.fonto.render(f"self score:{self.score}",True,self.color)
+        screen.blit(self.img,self.rct)
 
 class Bomb:
     """
@@ -148,6 +159,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255,0,0),10) for i in range(5)]
     beam = None  # ゲーム初期化時にはビームは存在しない
+    score = Score()
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -163,7 +175,10 @@ def main():
                 if bird.rct.colliderect(bombs[i].rct):
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                     bombs = None
-                    bird.change_img(8, screen)
+                    bird = None
+                    fonto = pg.font.Font(None,80)
+                    txt = fonto.render("Game Over",True,(255,0,0))
+                    screen.blit(txt,[WIDTH//2-150,HEIGHT//2])
                     pg.display.update()
                     time.sleep(1)
                     return
@@ -171,11 +186,13 @@ def main():
                     if beam.rct.colliderect(bombs[i].rct):
                         bombs[i] = None
                         beam = None
+                        score.score += 1
                     for l in range(5):
                         if bombs[l] != None:
                             break
                     else:
                         bird.change_img(6,screen)
+                        score.update(screen)
                         pg.display.update()
                         time.sleep(1)
                         return
@@ -187,6 +204,7 @@ def main():
         for i in range(5):
             if bombs[i] is not None:   
                 bombs[i].update(screen)
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
